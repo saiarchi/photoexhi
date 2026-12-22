@@ -22,9 +22,98 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:
 .screen-help-card{background:#222;color:#eee;border:1px solid #555;border-radius:14px;padding:16px;max-width:420px;max-height:100%;overflow:auto;font-size:15px;line-height:1.5}
 .screen-help-card h2{font-size:18px;margin:0 0 8px}
 .screen-help-card button{background:#333;color:#fff;border:1px solid #666;border-radius:16px;padding:6px 16px;cursor:pointer}
-</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="사이건축 사진전"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"></head><body><main class="stage"><img id="cover" class="cover" src="pages/page-01.jpg" alt="전시 표지 — 상해에서 일어난 일"><div id="hint" class="hint">표지를 클릭하면 전체화면으로 전시가 시작됩니다</div><div id="bookWrap" class="book-wrap"><div id="book" class="book"></div><div class="controls"><button class="exit" id="exit">표지로</button><button id="prev">이전</button><button id="fullscreen">전체화면</button><span id="pageNo">2 / 31</span><button id="next">다음</button></div></div><div id="screenHelp" class="screen-help" hidden><div class="screen-help-card" role="dialog" aria-modal="true" aria-labelledby="screenHelpTitle"><h2 id="screenHelpTitle">아이폰 화면 안내</h2><p>Safari에서는 웹페이지의 전체화면 전환이 제한될 수 있습니다.</p><p>Safari의 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요. 홈 화면에 추가한 전시 아이콘으로 열면 브라우저 도구 모음 없이 볼 수 있습니다.</p><button id="closeScreenHelp">닫기</button></div></div></main>
+
+.book-viewport{width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;position:relative}
+.book-viewport .book{transform-origin:center center}
+.book-viewport.zoomed{cursor:grab;touch-action:none;user-select:none}
+.book-viewport.zoomed .book{pointer-events:none}
+.book-viewport.dragging{cursor:grabbing}
+.controls{flex-wrap:wrap;white-space:normal}
+.controls button:focus-visible,.cover:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="사이건축 사진전"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"></head><body><main class="stage"><img id="cover" class="cover" src="pages/page-01.jpg" alt="전시 표지 — 상해에서 일어난 일"><div id="hint" class="hint">표지를 클릭하면 전체화면으로 전시가 시작됩니다</div><div id="bookWrap" class="book-wrap"><div id="bookViewport" class="book-viewport"><div id="book" class="book"></div></div><div class="controls"><button class="exit" id="exit">표지로</button><button id="prev">이전</button><button id="fullscreen">전체화면</button><button id="zoomOut" title="축소" aria-label="축소">−</button><button id="zoomReset" title="확대 초기화" aria-label="확대 초기화">100%</button><button id="zoomIn" title="확대" aria-label="확대">+</button><span id="pageNo">2 / 31</span><button id="next">다음</button></div></div><div id="screenHelp" class="screen-help" hidden><div class="screen-help-card" role="dialog" aria-modal="true" aria-labelledby="screenHelpTitle"><h2 id="screenHelpTitle">아이폰 화면 안내</h2><p>Safari에서는 웹페이지의 전체화면 전환이 제한될 수 있습니다.</p><p>Safari의 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요. 홈 화면에 추가한 전시 아이콘으로 열면 브라우저 도구 모음 없이 볼 수 있습니다.</p><button id="closeScreenHelp">닫기</button></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
 const cover=document.getElementById('cover'), hint=document.getElementById('hint'), wrap=document.getElementById('bookWrap'), root=document.getElementById('book');let flip;
+
+// Zoom the book area around the pointer. Drag to pan while enlarged.
+const bookViewport=document.getElementById('bookViewport');
+const zoomReset=document.getElementById('zoomReset');
+let zoom=1,panX=0,panY=0,drag=null;
+const minZoom=1,maxZoom=4;
+function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
+function applyZoom(){
+  let maxX=0,maxY=0;
+  if(flip&&zoom>1){
+    const rect=flip.getBoundsRect();
+    const bookWidth=rect.pageWidth*(flip.getOrientation()==='portrait'?1:2);
+    maxX=Math.max(0,(bookWidth*zoom-bookViewport.clientWidth)/2);
+    maxY=Math.max(0,(rect.height*zoom-bookViewport.clientHeight)/2);
+  }
+  panX=clamp(panX,-maxX,maxX);
+  panY=clamp(panY,-maxY,maxY);
+  root.style.transform=zoom===1?'':`translate(${panX}px,${panY}px) scale(${zoom})`;
+  bookViewport.classList.toggle('zoomed',zoom>1);
+  zoomReset.textContent=Math.round(zoom*100)+'%';
+  zoomReset.setAttribute('aria-label','확대 초기화, 현재 '+Math.round(zoom*100)+'퍼센트');
+}
+function resetZoom(){
+  zoom=1;panX=0;panY=0;drag=null;
+  bookViewport.classList.remove('dragging');
+  applyZoom();
+}
+function setZoom(value,clientX,clientY){
+  const r=bookViewport.getBoundingClientRect();
+  const x=clientX==null?0:clientX-r.left-r.width/2;
+  const y=clientY==null?0:clientY-r.top-r.height/2;
+  const next=clamp(value,minZoom,maxZoom),ratio=next/zoom;
+  panX=x-(x-panX)*ratio;
+  panY=y-(y-panY)*ratio;
+  zoom=next;
+  if(zoom===1){panX=0;panY=0;}
+  applyZoom();
+}
+bookViewport.addEventListener('wheel',e=>{
+  if(!flip||wrap.style.display==='none'||e.ctrlKey||e.deltaY===0)return;
+  e.preventDefault();
+  const unit=e.deltaMode===1?16:e.deltaMode===2?bookViewport.clientHeight:1;
+  const delta=clamp(e.deltaY*unit,-120,120);
+  setZoom(zoom*Math.exp(-delta*0.0018),e.clientX,e.clientY);
+},{passive:false});
+bookViewport.addEventListener('pointerdown',e=>{
+  if(zoom<=1||e.button!==0)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,px:panX,py:panY};
+  bookViewport.setPointerCapture(e.pointerId);
+  bookViewport.classList.add('dragging');
+  e.preventDefault();
+});
+bookViewport.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  panX=drag.px+e.clientX-drag.x;panY=drag.py+e.clientY-drag.y;
+  applyZoom();
+});
+function endDrag(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  drag=null;bookViewport.classList.remove('dragging');
+}
+bookViewport.addEventListener('pointerup',endDrag);
+bookViewport.addEventListener('pointercancel',endDrag);
+bookViewport.addEventListener('lostpointercapture',endDrag);
+zoomReset.onclick=resetZoom;
+document.getElementById('zoomIn').onclick=()=>setZoom(zoom*1.25);
+document.getElementById('zoomOut').onclick=()=>setZoom(zoom/1.25);
+function movePage(direction){
+  if(!flip||wrap.style.display==='none')return;
+  resetZoom();
+  if(direction>0)flip.flipNext();else flip.flipPrev();
+}
+document.addEventListener('keydown',e=>{
+  if(!flip||wrap.style.display==='none'||!document.getElementById('screenHelp').hidden||
+     e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||
+     /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();if(!e.repeat)movePage(e.key==='ArrowRight'?1:-1);
+  }
+});
+
 // PageFlip paints the entire canvas white before each frame. Keep only that
 // background fill black so the exhibition images retain their original colors.
 function setCanvasBackground(book){
@@ -45,7 +134,7 @@ function setCanvasBackground(book){
   };
 }
 
-function start(){cover.style.display='none';hint.style.display='none';wrap.style.display='grid';if(flip){syncViewport();return;}const imgs=Array.from({length:30},(_,i)=>`pages/page-${String(i+2).padStart(2,'0')}.jpg`);flip=new St.PageFlip(root,{width:595,height:595,size:'stretch',minWidth:window.matchMedia('(orientation:landscape)').matches?100:10000,maxWidth:10000,minHeight:1,maxHeight:10000,showCover:false,drawShadow:true,flippingTime:700,usePortrait:true,autoSize:false,mobileScrollSupport:false});flip.loadFromImages(imgs);setCanvasBackground(flip);flip.on('flip',e=>{document.getElementById('pageNo').textContent=(e.data+2)+' / 31'});}
+function start(){cover.style.display='none';hint.style.display='none';wrap.style.display='grid';if(flip){syncViewport();return;}const imgs=Array.from({length:30},(_,i)=>`pages/page-${String(i+2).padStart(2,'0')}.jpg`);flip=new St.PageFlip(root,{width:595,height:595,size:'stretch',minWidth:window.matchMedia('(orientation:landscape)').matches?100:10000,maxWidth:10000,minHeight:1,maxHeight:10000,showCover:false,drawShadow:true,flippingTime:700,usePortrait:true,autoSize:false,mobileScrollSupport:false});flip.loadFromImages(imgs);setCanvasBackground(flip);flip.on('flip',e=>{resetZoom();document.getElementById('pageNo').textContent=(e.data+2)+' / 31'});}
 function fullscreenElement(){return document.fullscreenElement||document.webkitFullscreenElement;}
 async function enterFullscreen(){
   const el=document.documentElement;
@@ -78,9 +167,9 @@ function updateFullscreen(){
 }
 updateFullscreen();
 
-document.getElementById('next').onclick=()=>flip&&flip.flipNext();
-document.getElementById('prev').onclick=()=>flip&&flip.flipPrev();
-document.getElementById('exit').onclick=()=>{wrap.style.display='none';cover.style.display='block';hint.style.display='block';const exit=document.exitFullscreen||document.webkitExitFullscreen;if(fullscreenElement()&&exit)Promise.resolve(exit.call(document)).catch(()=>{});};
+document.getElementById('next').onclick=()=>movePage(1);
+document.getElementById('prev').onclick=()=>movePage(-1);
+document.getElementById('exit').onclick=()=>{resetZoom();wrap.style.display='none';cover.style.display='block';hint.style.display='block';const exit=document.exitFullscreen||document.webkitExitFullscreen;if(fullscreenElement()&&exit)Promise.resolve(exit.call(document)).catch(()=>{});};
 
 let resizeFrame=0;
 function syncViewport(){
@@ -90,6 +179,7 @@ function syncViewport(){
   cancelAnimationFrame(resizeFrame);
   resizeFrame=requestAnimationFrame(()=>{
     if(flip && wrap.style.display!=='none'){
+      resetZoom();
       flip.getSettings().minWidth=window.matchMedia('(orientation:landscape)').matches?100:10000;
       flip.getUI().update();
       flip.update();
