@@ -1,30 +1,30 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SAI ASSOCIATES 6TH PHOTO EXHIBITION</title>
 <style>*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171717;color:#eee;font-family:Arial,'Apple SD Gothic Neo',sans-serif}
-.stage{position:relative;width:100%;height:100vh;height:var(--view-height,100dvh);overflow:hidden;display:flex;align-items:center;justify-content:center}
-.cover{width:min(92vw,calc(var(--view-height,100vh) - 64px),760px);height:auto;max-height:calc(var(--view-height,100vh) - 64px);object-fit:contain;cursor:pointer;box-shadow:0 14px 50px #0008}
-.hint{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#aaa;font-size:13px}
-.book-wrap{display:none;width:100%;height:100%;min-width:0;min-height:0;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}
-.book{width:100%;height:100%;max-width:1800px;min-width:0!important;min-height:0!important}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#eee;font-family:Arial,'Apple SD Gothic Neo',sans-serif}
+.stage{position:relative;width:100%;height:100vh;height:var(--view-height,100dvh);overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center}
+.cover{width:auto;height:auto;max-width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 8px);max-height:calc(var(--view-height,100vh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 42px);object-fit:contain;cursor:pointer}
+.hint{position:absolute;bottom:calc(6px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#aaa;font-size:13px}
+.book-wrap{display:none;width:100%;height:100%;min-width:0;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:center;gap:4px;background:#000;padding:calc(2px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) calc(2px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+.book{width:100%;height:100%;min-width:0!important;min-height:0!important}
 .book .stf__wrapper{position:relative;width:100%;height:100%;padding:0!important}
-.controls{display:flex;align-items:center;justify-content:center;gap:10px;color:#bbb;font-size:13px;white-space:nowrap}
-.controls button,.exit{background:#333;color:#eee;border:1px solid #555;border-radius:20px;padding:7px 12px;cursor:pointer;font-size:13px}
-.exit{justify-self:start}
+.controls{display:flex;align-items:center;justify-content:center;gap:6px;color:#bbb;font-size:13px;white-space:nowrap;min-width:0}
+.controls button{background:#111;color:#eee;border:1px solid #444;border-radius:20px;padding:6px 10px;cursor:pointer;font-size:13px}
 .page{background:white}.page img{width:100%;height:100%;object-fit:contain;display:block}
 @media (max-height:480px) and (orientation:landscape){
- .book-wrap{gap:3px;padding-top:calc(3px + env(safe-area-inset-top,0px));padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
- .controls button,.exit{padding:5px 11px}
+ .book-wrap{gap:2px;padding-top:calc(3px + env(safe-area-inset-top,0px));padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
+ .controls button{padding:4px 9px}
 }
+@media (max-width:360px){.controls{gap:3px}.controls button{padding:5px 7px;font-size:12px}}
 .screen-help[hidden]{display:none!important}
 .screen-help{position:absolute;inset:0;z-index:10;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px}
-.screen-help-card{background:#282828;color:#eee;border:1px solid #555;border-radius:14px;padding:16px;max-width:420px;max-height:100%;overflow:auto;font-size:15px;line-height:1.5}
+.screen-help-card{background:#222;color:#eee;border:1px solid #555;border-radius:14px;padding:16px;max-width:420px;max-height:100%;overflow:auto;font-size:15px;line-height:1.5}
 .screen-help-card h2{font-size:18px;margin:0 0 8px}
-.screen-help-card button{background:#444;color:#fff;border:1px solid #666;border-radius:16px;padding:6px 16px;cursor:pointer}
-</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="사이건축 사진전"><meta name="mobile-web-app-capable" content="yes"></head><body><main class="stage"><img id="cover" class="cover" src="pages/page-01.jpg" alt="전시 표지 — 상해에서 일어난 일"><div id="hint" class="hint">표지를 클릭하면 전체화면으로 전시가 시작됩니다</div><div id="bookWrap" class="book-wrap"><button class="exit" id="exit">표지로</button><div id="book" class="book"></div><div class="controls"><button id="prev">이전</button><button id="fullscreen">전체화면</button><span id="pageNo">2 / 31</span><button id="next">다음</button></div></div><div id="screenHelp" class="screen-help" hidden><div class="screen-help-card" role="dialog" aria-modal="true" aria-labelledby="screenHelpTitle"><h2 id="screenHelpTitle">아이폰 화면 안내</h2><p>Safari에서는 웹페이지의 전체화면 전환이 제한될 수 있습니다.</p><p>Safari의 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요. 홈 화면에 추가한 전시 아이콘으로 열면 브라우저 도구 모음 없이 볼 수 있습니다.</p><button id="closeScreenHelp">닫기</button></div></div></main>
+.screen-help-card button{background:#333;color:#fff;border:1px solid #666;border-radius:16px;padding:6px 16px;cursor:pointer}
+</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="사이건축 사진전"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"></head><body><main class="stage"><img id="cover" class="cover" src="pages/page-01.jpg" alt="전시 표지 — 상해에서 일어난 일"><div id="hint" class="hint">표지를 클릭하면 전체화면으로 전시가 시작됩니다</div><div id="bookWrap" class="book-wrap"><div id="book" class="book"></div><div class="controls"><button class="exit" id="exit">표지로</button><button id="prev">이전</button><button id="fullscreen">전체화면</button><span id="pageNo">2 / 31</span><button id="next">다음</button></div></div><div id="screenHelp" class="screen-help" hidden><div class="screen-help-card" role="dialog" aria-modal="true" aria-labelledby="screenHelpTitle"><h2 id="screenHelpTitle">아이폰 화면 안내</h2><p>Safari에서는 웹페이지의 전체화면 전환이 제한될 수 있습니다.</p><p>Safari의 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요. 홈 화면에 추가한 전시 아이콘으로 열면 브라우저 도구 모음 없이 볼 수 있습니다.</p><button id="closeScreenHelp">닫기</button></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
 const cover=document.getElementById('cover'), hint=document.getElementById('hint'), wrap=document.getElementById('bookWrap'), root=document.getElementById('book');let flip;
-function start(){cover.style.display='none';hint.style.display='none';wrap.style.display='grid';if(flip){syncViewport();return;}const imgs=Array.from({length:30},(_,i)=>`pages/page-${String(i+2).padStart(2,'0')}.jpg`);flip=new St.PageFlip(root,{width:595,height:595,size:'stretch',minWidth:280,maxWidth:900,minHeight:280,maxHeight:900,showCover:false,drawShadow:true,flippingTime:700,usePortrait:true,autoSize:false,mobileScrollSupport:false});flip.loadFromImages(imgs);flip.on('flip',e=>{document.getElementById('pageNo').textContent=(e.data+2)+' / 31'});}
+function start(){cover.style.display='none';hint.style.display='none';wrap.style.display='grid';if(flip){syncViewport();return;}const imgs=Array.from({length:30},(_,i)=>`pages/page-${String(i+2).padStart(2,'0')}.jpg`);flip=new St.PageFlip(root,{width:595,height:595,size:'stretch',minWidth:window.matchMedia('(orientation:landscape)').matches?100:10000,maxWidth:10000,minHeight:1,maxHeight:10000,showCover:false,drawShadow:true,flippingTime:700,usePortrait:true,autoSize:false,mobileScrollSupport:false});flip.loadFromImages(imgs);flip.on('flip',e=>{document.getElementById('pageNo').textContent=(e.data+2)+' / 31'});}
 function fullscreenElement(){return document.fullscreenElement||document.webkitFullscreenElement;}
 async function enterFullscreen(){
   const el=document.documentElement;
@@ -69,6 +69,7 @@ function syncViewport(){
   cancelAnimationFrame(resizeFrame);
   resizeFrame=requestAnimationFrame(()=>{
     if(flip && wrap.style.display!=='none'){
+      flip.getSettings().minWidth=window.matchMedia('(orientation:landscape)').matches?100:10000;
       flip.getUI().update();
       flip.update();
     }
