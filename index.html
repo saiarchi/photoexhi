@@ -2,9 +2,28 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAI ASSOCIATES 6TH PHOTO EXHIBITION</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#171717;color:#eee;font-family:Arial,'Apple SD Gothic Neo',sans-serif}body{display:flex;align-items:center;justify-content:center;overflow:hidden}.stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}.cover{height:min(92vh,92vw);width:min(92vh,92vw);max-width:760px;max-height:760px;object-fit:contain;cursor:pointer;box-shadow:0 14px 50px #0008}.hint{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#aaa;font-size:13px;letter-spacing:.08em}.book-wrap{display:none;width:100%;height:100%;align-items:center;justify-content:center;padding:42px 14px 64px}.book{margin:auto}.controls{position:absolute;bottom:16px;display:flex;align-items:center;gap:18px;color:#bbb;font-size:13px}.controls button{background:#333;color:#eee;border:1px solid #555;border-radius:20px;padding:8px 15px;cursor:pointer}.page-flip{margin:auto}.page{background:white}.page img{width:100%;height:100%;object-fit:contain;display:block}.exit{position:absolute;top:14px;left:14px;background:#333;color:#eee;border:1px solid #555;border-radius:18px;padding:7px 12px;cursor:pointer}
-</style></head><body><main class="stage"><img id="cover" class="cover" src="pages/page-01.jpg" alt="전시 표지 — 상해에서 일어난 일"><div id="hint" class="hint">표지를 클릭하면 전시가 시작됩니다</div><div id="bookWrap" class="book-wrap"><button class="exit" id="exit">표지로</button><div id="book" class="book"></div><div class="controls"><button id="prev">이전</button><span id="pageNo">2 / 31</span><button id="next">다음</button></div></div></main>
+</style></head><body><main class="stage"><img id="cover" class="cover" src="pages/page-01.jpg" alt="전시 표지 — 상해에서 일어난 일"><div id="hint" class="hint">표지를 클릭하면 전체화면으로 전시가 시작됩니다</div><div id="bookWrap" class="book-wrap"><button class="exit" id="exit">표지로</button><div id="book" class="book"></div><div class="controls"><button id="prev">이전</button><button id="fullscreen">전체화면</button><span id="pageNo">2 / 31</span><button id="next">다음</button></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
 const cover=document.getElementById('cover'), hint=document.getElementById('hint'), wrap=document.getElementById('bookWrap'), root=document.getElementById('book');let flip;
-function start(){cover.style.display='none';hint.style.display='none';wrap.style.display='flex';if(flip)return;const imgs=Array.from({length:30},(_,i)=>`pages/page-${String(i+2).padStart(2,'0')}.jpg`);flip=new St.PageFlip(root,{width:595,height:595,size:'stretch',minWidth:280,maxWidth:900,minHeight:280,maxHeight:900,showCover:false,drawShadow:true, flippingTime:700,usePortrait:true,autoSize:true, mobileScrollSupport:false});flip.loadFromImages(imgs);flip.on('flip',e=>{document.getElementById('pageNo').textContent=(e.data+2)+' / 31'});}
-cover.addEventListener('click',start);document.getElementById('next').onclick=()=>flip&&flip.flipNext();document.getElementById('prev').onclick=()=>flip&&flip.flipPrev();document.getElementById('exit').onclick=()=>{wrap.style.display='none';cover.style.display='block';hint.style.display='block';};
+function start(){cover.style.display='none';hint.style.display='none';wrap.style.display='flex';if(flip)return;const imgs=Array.from({length:30},(_,i)=>`pages/page-${String(i+2).padStart(2,'0')}.jpg`);flip=new St.PageFlip(root,{width:595,height:595,size:'stretch',minWidth:280,maxWidth:900,minHeight:280,maxHeight:900,showCover:false,drawShadow:true,flippingTime:700,usePortrait:true,autoSize:true,mobileScrollSupport:false});flip.loadFromImages(imgs);flip.on('flip',e=>{document.getElementById('pageNo').textContent=(e.data+2)+' / 31'});}
+function fullscreenElement(){return document.fullscreenElement||document.webkitFullscreenElement;}
+async function enterFullscreen(){
+  const el=document.documentElement;
+  const request=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!request)return false;
+  try{await request.call(el);return !!fullscreenElement();}catch(error){return false;}
+}
+async function openBook(){start();await enterFullscreen();}
+cover.tabIndex=0;cover.setAttribute('role','button');
+cover.addEventListener('click',openBook);
+cover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBook();}});
+document.getElementById('fullscreen').onclick=()=>enterFullscreen();
+document.addEventListener('fullscreenchange',updateFullscreen);
+document.addEventListener('webkitfullscreenchange',updateFullscreen);
+function updateFullscreen(){document.getElementById('fullscreen').style.display=fullscreenElement()?'none':'inline-block';}
+document.getElementById('next').onclick=()=>flip&&flip.flipNext();
+document.getElementById('prev').onclick=()=>flip&&flip.flipPrev();
+document.getElementById('exit').onclick=()=>{wrap.style.display='none';cover.style.display='block';hint.style.display='block';const exit=document.exitFullscreen||document.webkitExitFullscreen;if(fullscreenElement()&&exit)Promise.resolve(exit.call(document)).catch(()=>{});};
+// Some browsers require a click inside this page before allowing fullscreen.
+(async()=>{if(await enterFullscreen())start();})();
 </script></body></html>
